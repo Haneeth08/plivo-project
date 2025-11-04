@@ -1,0 +1,178 @@
+{
+  "name": "Text Analysis Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "text-analysis",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "92968b34-1bf1-4107-85ff-407520f92c72",
+      "name": "Webhook",
+      "webhookId": "9e669f6e-912a-4d94-8fd0-42744de0d5e1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "JSON",
+        "body": "={   \"model\": \"gpt-3.5-turbo\",   \"messages\": [     {       \"role\": \"user\",       \"content\": \"Summarize this text in 2-3 sentences: {{$json['text']}}\"     }   ] }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "3f7f3767-8a3c-469e-a44d-625c0aa205d5",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// This extracts the summary from the OpenAI response\nconst summary = $json.choices[0].message.content;\n\nreturn [\n  {\n    json: {\n      summary: summary\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "62059488-bc40-4071-8c5e-13233a6f4abb",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "2057cc41-dc03-4a32-9c4d-6558a23fa67e",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json",
+            "user-agent": "PostmanRuntime/7.49.1",
+            "accept": "*/*",
+            "postman-token": "07e1a84e-1231-46bb-92ac-8cf1c0556724",
+            "host": "localhost:5678",
+            "accept-encoding": "gzip, deflate, br",
+            "connection": "keep-alive",
+            "content-length": "45"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "text": "Your test text here Haneeth"
+          },
+          "webhookUrl": "http://localhost:5678/webhook-test/text-analysis",
+          "executionMode": "test"
+        }
+      }
+    ],
+    "HTTP Request": [
+      {
+        "json": {
+          "name": "First item",
+          "code": 1
+        }
+      },
+      {
+        "json": {
+          "name": "Second item",
+          "code": 2
+        }
+      }
+    ],
+    "Code in JavaScript": [
+      {
+        "json": {
+          "name": "First item",
+          "code": 1
+        }
+      },
+      {
+        "json": {
+          "name": "Second item",
+          "code": 2
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "895ea19b-eb2a-4a2a-b522-2050d0843e1a",
+  "meta": {
+    "instanceId": "4c1c2cc392b20ec73a564704dc6039042d26675a3100e8691d43b5c827b46c89"
+  },
+  "id": "BRv60SF8xYzU2YUC",
+  "tags": []
+}
